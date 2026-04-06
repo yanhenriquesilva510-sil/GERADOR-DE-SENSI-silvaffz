@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SilvaFFZ - Gerador de Sensi</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            height: 95vh;
+            background: linear-gradient(180deg, #1a0000 0%, #000 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            box-sizing: border-box;
+            border: 2px solid #ff0000;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+        }
+
+        .step-tag { color: #ff0000; font-weight: bold; font-size: 12px; margin-bottom: 5px; }
+        h2 { margin: 5px 0 20px 0; text-transform: uppercase; font-size: 22px; }
+
+        /* Estilo dos Inputs */
+        .input-box {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-box input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            width: 100%;
+            outline: none;
+            font-size: 16px;
+        }
+
+        /* Botões de Seleção (Baixa/Alta) */
+        .type-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .type-card {
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .type-card.active {
+            border-color: #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+            color: #ff0000;
+        }
+
+        /* Botão Principal */
+        .btn-main {
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: auto;
+        }
+
+        /* Resultado Estilo Imagem */
+        .sensi-row {
+            background: #1a1a1a;
+            margin-bottom: 8px;
+            padding: 12px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 3px solid #ff0000;
+        }
+
+        .sensi-val { color: #fff; font-weight: bold; width: 40px; }
+        .bar-bg { background: #333; height: 8px; flex: 1; margin: 0 15px; position: relative; }
+        .bar-fill { background: #ffaa00; height: 100%; position: absolute; }
+
+        .step { display: none; flex-direction: column; height: 100%; }
+        .active { display: flex; }
+
+        .loader {
+            border: 5px solid #222;
+            border-top: 5px solid #ff0000;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 40px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div id="step-1" class="step active">
+            <div class="step-tag">LOGIN PRIVADO</div>
+            <h2>ACESSO</h2>
+            <div class="input-box">
+                <input type="text" id="key-input" placeholder="Digite a Key (silvaffzgerador22)">
+            </div>
+            <button class="btn-main" onclick="checkKey()">Entrar</button>
+        </div>
+
+        <div id="step-2" class="step">
+            <div class="step-tag">ETAPA 2/3</div>
+            <h2>GERADOR PRO</h2>
+            
+            <p style="font-size: 14px; color: #888;">Qual tipo de sensibilidade?</p>
+            <div class="type-grid">
+                <div class="type-card" id="t-baixa" onclick="setType('baixa')">SENSI BAIXA</div>
+                <div class="type-card" id="t-alta" onclick="setType('alta')">SENSI ALTA</div>
+            </div>
+
+            <div class="input-box">
+                <input type="text" id="influ-input" placeholder="@ do Influenciador (TikTok)">
+            </div>
+
+            <div class="input-box">
+                <input type="password" id="pass-input" placeholder="Senha Sensi (silvaffz22)">
+            </div>
+
+            <button class="btn-main" onclick="startProcess()">Gerar Sensibilidade</button>
+        </div>
+
+        <div id="step-3" class="step" style="text-align: center;">
+            <div class="loader"></div>
+            <h3 id="load-txt">BUSCANDO PERFIL...</h3>
+        </div>
+
+        <div id="step-4" class="step">
+            <div class="step-tag">SENSI ATUALIZADA</div>
+            <h2 id="res-title">PARA @USUARIO</h2>
+            <div id="sensi-results"></div>
+            <button class="btn-main" onclick="location.reload()" style="margin-top: 20px;">Reiniciar</button>
+        </div>
+
+    </div>
+
+    <script>
+        let mode = ''; // baixa ou alta
+
+        function setType(t) {
+            mode = t;
+            document.getElementById('t-baixa').classList.remove('active');
+            document.getElementById('t-alta').classList.remove('active');
+            document.getElementById('t-' + t).classList.add('active');
+        }
+
+        function checkKey() {
+            if(document.getElementById('key-input').value === "silvaffzgerador22") {
+                nextStep(2);
+            } else { alert("Key incorreta!"); }
+        }
+
+        function nextStep(n) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-' + n).classList.add('active');
+        }
+
+        function startProcess() {
+            const influ = document.getElementById('influ-input').value;
+            const pass = document.getElementById('pass-input').value;
+
+            if(!mode || !influ) { alert("Preencha tudo!"); return; }
+            if(pass !== "silvaffz22") { alert("Senha da Sensi incorreta!"); return; }
+
+            nextStep(3);
+            const logs = ["LOCALIZANDO @"+influ, "ANALISANDO DPI...", "CALCULANDO SENSI "+mode.toUpperCase()];
+            let i = 0;
+            let timer = setInterval(() => {
+                document.getElementById('load-txt').innerText = logs[i];
+                i++;
+                if(i >= logs.length) {
+                    clearInterval(timer);
+                    showFinal(influ);
+                }
+            }, 1200);
+        }
+
+        function showFinal(user) {
+            nextStep(4);
+            document.getElementById('res-title').innerText = "PARA " + user.toUpperCase();
+            
+            const lines = ["GERAL", "PONTO VERMELHO", "MIRA 2X", "MIRA 4X", "AWM"];
+            let html = '';
+
+            lines.forEach(l => {
+                let val;
+                if(mode === 'baixa') {
+                    // Sensi baixa gera números altos (estilo suas fotos 150-200)
+                    val = Math.floor(Math.random() * 80 + 120);
+                } else {
+                    // Sensi alta gera números menores que 100
+                    val = Math.floor(Math.random() * 30 + 60);
+                }
+                
+                // Calcula largura da barra (se for sensi baixa, simulamos 200 como 100%)
+                let perc = mode === 'baixa' ? (val / 2) : val;
+
+                html += `
+                    <div class="sensi-row">
+                        <span class="sensi-val">${val}</span>
+                        <div class="bar-bg"><div class="bar-fill" style="width:${perc}%"></div></div>
+                        <span style="font-size:10px; color:#666;">+</span>
+                    </div>
+                `;
+            });
+            document.getElementById('sensi-results').innerHTML = html;
+        }
+    </script>
+</body>
+</html>
